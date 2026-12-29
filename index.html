@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#8D6BC2" />
+  <title>NAJOVA AI</title>
+  <style>
+    :root {
+      --bg: #F3EFFA;
+      --surface: #FFFFFF;
+      --lilac-1: #EFE8FB;
+      --lilac-2: #D8C8F2;
+      --lilac-3: #8D6BC2;
+      --lilac-4: #6A49A0;
+      --silver: #D8DCE6;
+      --text: #2C2140;
+      --muted: #6C6180;
+      --ok-bg: #E6F6EC;
+      --ok-text: #1B7340;
+      --wait-bg: #FFF3DD;
+      --wait-text: #9A6414;
+      --bad-bg: #FDECEC;
+      --bad-text: #A52A2A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: linear-gradient(180deg, #F3EFFA 0%, #ECE7F6 50%, #F4F5F9 100%);
+      color: var(--text);
+      direction: rtl;
+      font-size: 14.5px;
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #6A49A0 0%, #8D6BC2 48%, #B49CE0 100%);
+      color: #FFFFFF;
+      padding: 18px 16px 12px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 20px rgba(106, 73, 160, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.6px; }
+    .subtitle { font-size: 12px; opacity: 0.94; margin-top: 2px; }
+    .points-pill {
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.38);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      flex: 0 0 auto;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: #FFFFFF;
+      color: var(--lilac-4);
+      border-color: #FFFFFF;
+    }
+
+    .container { padding: 14px 16px; max-width: 660px; margin: 0 auto; }
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 8px 0 10px; font-size: 15px; font-weight: 800; color: var(--lilac-4);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--silver);
+      border-right: 4px solid var(--lilac-3);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 12px rgba(106, 73, 160, 0.05);
+    }
+    .card.lilac-soft { background: linear-gradient(135deg, #FFFFFF, #F6F1FC); }
+    .card.pending { border-right-color: #C98E32; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .code { font-size: 16px; font-weight: 800; color: var(--lilac-4); }
+    .card-title { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+    .card-meta { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.wait { background: var(--wait-bg); color: var(--wait-text); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad-text); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+    .stat-card {
+      background: linear-gradient(160deg, #FFFFFF, #F4EEFC);
+      border: 1px solid var(--lilac-2);
+      border-radius: 15px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--lilac-4); }
+    .stat-label { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--lilac-2);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      background: #FAF8FE;
+      color: var(--text);
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--lilac-3), var(--lilac-4));
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-outline { background: var(--lilac-1); color: var(--lilac-4); border: 1px solid var(--lilac-2); }
+    .btn-danger { background: var(--bad-bg); color: var(--bad-text); border: 1px solid #F0B6B6; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .row .shrink { flex: 0 0 auto; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    .task-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 12px; background: #FAF8FE;
+      border: 1px solid var(--lilac-2); border-radius: 12px; margin-bottom: 8px;
+    }
+    .task-row.done { opacity: 0.65; text-decoration: line-through; }
+    .task-left { display: flex; align-items: center; gap: 9px; font-size: 13.5px; }
+    .task-left input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--lilac-4); }
+
+    .reward-item, .penalty-item {
+      border-radius: 13px; padding: 11px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13px;
+    }
+    .reward-item { background: #F1F9F4; border: 1px solid #CBEAD7; color: #1B5E38; }
+    .penalty-item { background: #FDF1F1; border: 1px solid #F4CCCC; color: #8A2424; }
+
+    .quiz-opt {
+      display: block; width: 100%; text-align: right;
+      background: #FAF8FE; border: 1px solid var(--lilac-2);
+      color: var(--text); padding: 10px 12px; border-radius: 10px;
+      margin-bottom: 7px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .quiz-opt.correct { background: var(--ok-bg); border-color: #7AD19D; color: var(--ok-text); }
+    .quiz-opt.wrong { background: var(--bad-bg); border-color: #F09A9A; color: var(--bad-text); }
+
+    .sticky {
+      padding: 12px 12px 12px 32px; border-radius: 12px;
+      border-right: 4px solid #D4A017; background: #FFFBE6; color: #55430B;
+      font-size: 13.5px; position: relative; line-height: 1.55; margin-bottom: 8px;
+    }
+    .sticky.lilac { background: #F3ECFC; border-right-color: var(--lilac-3); color: #3D2D59; }
+    .sticky-del { position: absolute; top: 8px; left: 9px; background: none; border: none; font-size: 17px; color: #7C6F8E; cursor: pointer; font-weight: bold; }
+
+    .chat-box {
+      background: var(--surface); border: 1px solid var(--lilac-2); border-radius: 16px;
+      padding: 12px; min-height: 240px; max-height: 46vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px;
+    }
+    .msg { padding: 10px 12px; border-radius: 13px; font-size: 13.5px; line-height: 1.6; max-width: 90%; white-space: pre-wrap; }
+    .msg.ai { background: var(--lilac-1); color: var(--text); align-self: flex-start; border-bottom-right-radius: 4px; }
+    .msg.user { background: var(--lilac-4); color: #fff; align-self: flex-end; border-bottom-left-radius: 4px; }
+    .status-dot { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+    a.file-link { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--lilac-4); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="brand">NAJOVA AI</div>
+        <div class="subtitle" id="semesterSubtitle">السنة الرابعة • الفصل الأول</div>
+      </div>
+      <div class="points-pill">⭐ <span id="pointsDisplay">40</span> نقطة</div>
+    </div>
+
+    <nav class="top-nav">
+      <button class="nav-btn active" onclick="openTab('subjects', this)">📚 المواد</button>
+      <button class="nav-btn" onclick="openTab('lectures', this)">📖 المحاضرات</button>
+      <button class="nav-btn" onclick="openTab('planner', this)">🗓️ التخطيط</button>
+      <button class="nav-btn" onclick="openTab('rewards', this)">🏆 النقاط</button>
+      <button class="nav-btn" onclick="openTab('exams', this)">📝 الامتحانات</button>
+      <button class="nav-btn" onclick="openTab('notes', this)">📌 نوتس</button>
+      <button class="nav-btn" onclick="openTab('ai', this)">✨ AI</button>
+      <button class="nav-btn" onclick="openTab('settings', this)">⚙️ السمستر والربط</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. المواد -->
+    <section id="subjects" class="screen active">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">إجمالي المواد</div></div>
+        <div class="stat-card"><div class="stat-num" id="statApproved">0</div><div class="stat-label">معتمدة</div></div>
+        <div class="stat-card"><div class="stat-num" id="statPending">0</div><div class="stat-label">قيد الجرد</div></div>
+      </div>
+
+      <div class="section-title"><span>مواد السمستر الحالي</span></div>
+      <div id="subjectsList"></div>
+
+      <div class="card lilac-soft">
+        <div class="card-title" id="subFormTitle" style="margin-bottom:8px;">+ إضافة / تعديل مادة يدوياً</div>
+        <input type="hidden" id="subEditId" />
+        <div class="row">
+          <input id="subCode" placeholder="الكود (مثلاً: GEN 411)" />
+          <select id="subStatus">
+            <option value="pending">قيد الجرد</option>
+            <option value="approved">معتمدة</option>
+          </select>
+        </div>
+        <input id="subName" placeholder="اسم المادة الكامل" />
+        <input id="subMeta" placeholder="ملاحظة (ساعات معتمدة / شيت / حالة الامتحان)" />
+        <div class="actions">
+          <button class="btn btn-sm" onclick="saveSubject()">حفظ المادة</button>
+          <button class="btn btn-sm btn-outline" onclick="resetSubjectForm()">إلغاء</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. المحاضرات -->
+    <section id="lectures" class="screen">
+      <div class="section-title"><span>المحاضرات والملفات</span></div>
+      <div id="lecturesList"></div>
+
+      <div class="card lilac-soft">
+        <div class="card-title" style="margin-bottom:8px;">+ إضافة محاضرة يدوياً</div>
+        <select id="lecSubject">
+          <option value="GEN 411">GEN 411</option>
+          <option value="GEN 412">GEN 412</option>
+        </select>
+        <input id="lecTitle" placeholder="عنوان المحاضرة أو الفصل" />
+        <input id="lecUrl" placeholder="رابط Drive / iCloud / PDF (اختياري)" />
+        <textarea id="lecSummary" rows="2" placeholder="ملخص سريع أو نقاط مهمة..."></textarea>
+        <button class="btn btn-sm" onclick="addLecture()">إضافة المحاضرة</button>
+      </div>
+    </section>
+
+    <!-- 3. التخطيط والإنجازات -->
+    <section id="planner" class="screen">
+      <div class="section-title">
+        <span>جدول التخطيط والإنجازات 🗓️</span>
+        <span class="badge ok" id="progressBadge">0% مكتمل</span>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input id="taskInput" placeholder="أضيفي مهمة مذاكرة جديدة (+10 نقاط)" />
+          <button class="btn btn-sm shrink" onclick="addTask()">إضافة</button>
+        </div>
+      </div>
+      <div id="tasksList"></div>
+    </section>
+
+    <!-- 4. النقاط والمكافآت والعقاب -->
+    <section id="rewards" class="screen">
+      <div class="section-title"><span>النقاط والمكافآت والعقاب 🏆</span></div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-num" id="rewardPoints">40</div><div class="stat-label">رصيد النقاط</div></div>
+        <div class="stat-card"><div class="stat-num" id="doneCount">0</div><div class="stat-label">مهام منجزة</div></div>
+        <div class="stat-card"><div class="stat-num" id="penaltyCount">0</div><div class="stat-label">التزامات</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">المكافآت 🎁</div>
+        <div class="reward-item"><span>☕ استراحة 20 دقيقة</span><button class="btn btn-sm" onclick="redeemReward(20,'استراحة 20 دقيقة')">20</button></div>
+        <div class="reward-item"><span>🎬 حلقة أو تصفح حر</span><button class="btn btn-sm" onclick="redeemReward(50,'حلقة أو تصفح حر')">50</button></div>
+        <div class="reward-item"><span>✨ مكافأة يوم إنجاز</span><button class="btn btn-sm" onclick="redeemReward(100,'مكافأة يوم إنجاز')">100</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">العقاب / الالتزام ⚠️</div>
+        <div class="penalty-item"><span>⏰ تأخير مهمة</span><button class="btn btn-sm btn-outline" onclick="applyPenalty(10,'تأخير مهمة')">-10</button></div>
+        <div class="penalty-item"><span>📵 يوم بدون مذاكرة</span><button class="btn btn-sm btn-outline" onclick="applyPenalty(20,'يوم بدون مذاكرة')">-20</button></div>
+      </div>
+    </section>
+
+    <!-- 5. الامتحانات -->
+    <section id="exams" class="screen">
+      <div class="section-title">
+        <span>محل حل الامتحانات 📝</span>
+        <span class="badge ok" id="quizScore">الدرجة: 0</span>
+      </div>
+      <div id="quizContainer"></div>
+
+      <div class="card lilac-soft">
+        <div class="card-title" style="margin-bottom:8px;">+ إضافة سؤال امتحان يدوياً</div>
+        <input id="qSubject" placeholder="المادة (مثلاً: GEN 412)" />
+        <input id="qText" placeholder="نص السؤال" />
+        <input id="qOpt0" placeholder="الخيار 1 (الصحيح افتراضياً)" />
+        <input id="qOpt1" placeholder="الخيار 2" />
+        <input id="qOpt2" placeholder="الخيار 3" />
+        <button class="btn btn-sm" onclick="addQuizQuestion()">حفظ السؤال</button>
+      </div>
+    </section>
+
+    <!-- 6. ستيكي نوتس -->
+    <section id="notes" class="screen">
+      <div class="section-title"><span>ستيكي نوتس 📌</span></div>
+      <div class="card">
+        <textarea id="noteInput" rows="2" placeholder="اكتبي ملاحظة أو قانون سريع..."></textarea>
+        <div class="row">
+          <select id="noteColor">
+            <option value="yellow">أصفر (مهم)</option>
+            <option value="lilac">ليلكي (تذكير)</option>
+          </select>
+          <button class="btn btn-sm shrink" onclick="addNote()">حفظ</button>
+        </div>
+      </div>
+      <div id="stickyList"></div>
+    </section>
+
+    <!-- 7. مساعد AI -->
+    <section id="ai" class="screen">
+      <div class="section-title">
+        <span>مساعد NAJOVA AI ✨</span>
+        <button class="btn btn-sm btn-outline" onclick="openSettingsTab()">إعداد المفتاح</button>
+      </div>
+      <div class="status-dot" id="aiStatus">حالة الربط: غير مربوط (افتحي «السمستر والربط» لإدخال مفتاح Gemini API)</div>
+      <div class="row">
+        <select id="aiContextSubject">
+          <option value="">سياق عام (كل المواد)</option>
+        </select>
+        <select id="aiContextMode" class="shrink">
+          <option value="compact">سياق مختصر</option>
+          <option value="none">بدون سياق</option>
+        </select>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg ai">أهلاً يا بتول 💜 اسألي عن أي مادة أو قانون أو اطلبي خطة مذاكرة. بعد حفظ مفتاح Gemini API سأرد عليكِ مباشرة.</div>
+      </div>
+      <div class="row">
+        <input id="chatInput" placeholder="اكتبي سؤالك..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
+        <button class="btn btn-sm shrink" id="sendBtn" onclick="sendAIMessage()">إرسال</button>
+      </div>
+    </section>
+
+    <!-- 8. إعدادات السمستر والربط والنسخ الاحتياطي -->
+    <section id="settings" class="screen">
+      <div class="section-title"><span>إعدادات السمستر وربط AI ⚙️</span></div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">اسم السمستر الحالي</div>
+        <input id="semesterInput" placeholder="مثلاً: السنة الرابعة • الفصل الأول" />
+        <button class="btn btn-sm" onclick="saveSemester()">تحديث السمستر</button>
+      </div>
+
+      <div class="card lilac-soft">
+        <div class="card-title" style="margin-bottom:8px;">ربط Gemini API (محلياً على جهازك)</div>
+        <input id="apiKeyInput" type="password" placeholder="الصقي مفتاح Gemini API هنا (لا يُحفظ في الكود)" />
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ومناسب)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (خفيف)</option>
+        </select>
+        <div class="actions">
+          <button class="btn btn-sm" onclick="saveAIConfig()">حفظ الربط</button>
+          <button class="btn btn-sm btn-danger" onclick="clearAIConfig()">مسح المفتاح</button>
+        </div>
+        <div class="card-meta" style="margin-top:8px;">يُحفظ المفتاح داخل متصفحك فقط ولا يُضمّن داخل الكود المصدري.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">تبديل السمستر / نسخة احتياطية (JSON)</div>
+        <div class="actions">
+          <button class="btn btn-sm btn-outline" onclick="exportData()">تصدير نسخة</button>
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+          <button class="btn btn-sm btn-danger" onclick="resetSemesterData()">بدء سمستر جديد (تفريغ المواد)</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)" />
+        <div class="card-meta" style="margin-top:8px;">«بدء سمستر جديد» يفرّغ المواد والمحاضرات والامتحانات والمهام مع الحفاظ على مفتاح AI.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEYS = {
+      semester: "najova_semester_v3",
+      subjects: "najova_subjects_v3",
+      lectures: "najova_lectures_v3",
+      tasks: "najova_tasks_v3",
+      quiz: "najova_quiz_v3",
+      notes: "najova_notes_v3",
+      points: "najova_points_v3",
+      penalties: "najova_penalties_v3",
+      apiKey: "najova_gemini_key_v3",
+      model: "najova_gemini_model_v3"
+    };
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      syncSubjectSelects();
+      updateAIStatus();
+    }
+
+    function openSettingsTab() {
+      const btn = [...document.querySelectorAll(".nav-btn")].find(b => b.textContent.includes("السمستر"));
+      openTab("settings", btn);
+    }
+
+    let semester = localStorage.getItem(STORAGE_KEYS.semester) || "السنة الرابعة • الفصل الأول";
+    function renderSemester() {
+      document.getElementById("semesterSubtitle").textContent = semester;
+      document.getElementById("semesterInput").value = semester;
+    }
+    function saveSemester() {
+      const val = document.getElementById("semesterInput").value.trim();
+      if (!val) return;
+      semester = val;
+      localStorage.setItem(STORAGE_KEYS.semester, semester);
+      renderSemester();
+    }
+
+    let points = parseInt(localStorage.getItem(STORAGE_KEYS.points) || "40", 10);
+    let penaltyCount = parseInt(localStorage.getItem(STORAGE_KEYS.penalties) || "0", 10);
+    function updatePointsUI() {
+      document.getElementById("pointsDisplay").textContent = points;
+      document.getElementById("rewardPoints").textContent = points;
+      document.getElementById("penaltyCount").textContent = penaltyCount;
+      localStorage.setItem(STORAGE_KEYS.points, points);
+      localStorage.setItem(STORAGE_KEYS.penalties, penaltyCount);
+    }
+    function redeemReward(cost, name) {
+      if (points < cost) return alert("رصيد النقاط غير كافٍ.");
+      points -= cost; updatePointsUI(); alert("تم استبدال: " + name);
+    }
+    function applyPenalty(cost, reason) {
+      points = Math.max(0, points - cost); penaltyCount += 1; updatePointsUI();
+    }
+
+    let subjects = JSON.parse(localStorage.getItem(STORAGE_KEYS.subjects) || "null") || [
+      { id: 1, code: "GEN 411", name: "قانون المجلس الهندسي وأخلاقيات المهنة", status: "approved", meta: "الشيت 43 صفحة • أعمال السنة 15 موضوعاً • الامتحانات السابقة ناقصة" },
+      { id: 2, code: "GEN 412", name: "الاقتصاد الهندسي", status: "pending", meta: "ساعتان معتمدتان • المحاضرات 1–6 متوفرة • بانتظار 7 و 8" }
+    ];
+
+    function renderSubjects() {
+      const el = document.getElementById("subjectsList");
+      el.innerHTML = subjects.map(s => `
+        <div class="card ${s.status === 'pending' ? 'pending' : ''}">
+          <div class="card-head">
+            <span class="code">${s.code}</span>
+            <span class="badge ${s.status === 'approved' ? 'ok' : 'wait'}">${s.status === 'approved' ? 'معتمدة ✓' : 'قيد الجرد'}</span>
+          </div>
+          <div class="card-title">${s.name}</div>
+          <div class="card-meta">${s.meta}</div>
+          <div class="actions">
+            <button class="btn btn-sm btn-outline" onclick="editSubject(${s.id})">تعديل</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSubject(${s.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("statTotal").textContent = subjects.length;
+      document.getElementById("statApproved").textContent = subjects.filter(s => s.status === "approved").length;
+      document.getElementById("statPending").textContent = subjects.filter(s => s.status === "pending").length;
+      localStorage.setItem(STORAGE_KEYS.subjects, JSON.stringify(subjects));
+      syncSubjectSelects();
+    }
+
+    function syncSubjectSelects() {
+      const lecSel = document.getElementById("lecSubject");
+      const aiSel = document.getElementById("aiContextSubject");
+      const codes = subjects.map(s => s.code);
+      if (codes.length) {
+        lecSel.innerHTML = codes.map(c => `<option value="${c}">${c}</option>`).join("");
+      }
+      const prevAi = aiSel.value;
+      aiSel.innerHTML = `<option value="">سياق عام (كل المواد)</option>` + codes.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (codes.includes(prevAi)) aiSel.value = prevAi;
+    }
+
+    function saveSubject() {
+      const id = document.getElementById("subEditId").value;
+      const code = document.getElementById("subCode").value.trim();
+      const name = document.getElementById("subName").value.trim();
+      const status = document.getElementById("subStatus").value;
+      const meta = document.getElementById("subMeta").value.trim() || "جاهزة لإضافة المحاضرات.";
+      if (!code || !name) return;
+      if (id) {
+        const idx = subjects.findIndex(s => String(s.id) === String(id));
+        if (idx >= 0) subjects[idx] = { id: subjects[idx].id, code, name, status, meta };
+      } else {
+        subjects.push({ id: Date.now(), code, name, status, meta });
+      }
+      resetSubjectForm();
+      renderSubjects();
+    }
+
+    function editSubject(id) {
+      const s = subjects.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("subEditId").value = s.id;
+      document.getElementById("subCode").value = s.code;
+      document.getElementById("subName").value = s.name;
+      document.getElementById("subStatus").value = s.status;
+      document.getElementById("subMeta").value = s.meta;
+      document.getElementById("subFormTitle").textContent = "تعديل المادة: " + s.code;
+    }
+
+    function deleteSubject(id) {
+      subjects = subjects.filter(s => s.id !== id);
+      renderSubjects();
+    }
+
+    function resetSubjectForm() {
+      document.getElementById("subEditId").value = "";
+      document.getElementById("subCode").value = "";
+      document.getElementById("subName").value = "";
+      document.getElementById("subMeta").value = "";
+      document.getElementById("subFormTitle").textContent = "+ إضافة / تعديل مادة يدوياً";
+    }
+
+    let lectures = JSON.parse(localStorage.getItem(STORAGE_KEYS.lectures) || "null") || [
+      { id: 1, subject: "GEN 411", title: "قانون المجلس الهندسي — الفصل 6 و 7", url: "", summary: "الشيت الأساسي 43 صفحة، صلاحيات المجلس والمساءلة المهنية." },
+      { id: 2, subject: "GEN 412", title: "الاقتصاد الهندسي — المحاضرات 1 إلى 6", url: "", summary: "القيمة الزمنية للنقود، الفائدة البسيطة والمركبة، التدفقات النقدية." }
+    ];
+
+    function renderLectures() {
+      document.getElementById("lecturesList").innerHTML = lectures.map(l => `
+        <div class="card">
+          <div class="card-head"><span class="code">${l.subject}</span></div>
+          <div class="card-title">${l.title}</div>
+          <div class="card-meta">${l.summary || ""}</div>
+          ${l.url ? `<a class="file-link" href="${l.url}" target="_blank" rel="noopener">فتح الملف ↗</a>` : ""}
+          <div class="actions">
+            <button class="btn btn-sm btn-danger" onclick="deleteLecture(${l.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+      localStorage.setItem(STORAGE_KEYS.lectures, JSON.stringify(lectures));
+    }
+
+    function addLecture() {
+      const subject = document.getElementById("lecSubject").value;
+      const title = document.getElementById("lecTitle").value.trim();
+      const url = document.getElementById("lecUrl").value.trim();
+      const summary = document.getElementById("lecSummary").value.trim();
+      if (!title) return;
+      lectures.unshift({ id: Date.now(), subject, title, url, summary });
+      document.getElementById("lecTitle").value = "";
+      document.getElementById("lecUrl").value = "";
+      document.getElementById("lecSummary").value = "";
+      renderLectures();
+    }
+
+    function deleteLecture(id) {
+      lectures = lectures.filter(l => l.id !== id);
+      renderLectures();
+    }
+
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks) || "null") || [
+      { id: 1, text: "مراجعة الفصل 6 و 7 في GEN 411", done: false },
+      { id: 2, text: "حل مسألتين فائدة مركبة في GEN 412", done: false }
+    ];
+
+    function renderTasks() {
+      document.getElementById("tasksList").innerHTML = tasks.map(t => `
+        <div class="task-row ${t.done ? 'done' : ''}">
+          <label class="task-left">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" />
+            <span>${t.text}</span>
+          </label>
+          <button class="btn btn-sm btn-danger" onclick="deleteTask(${t.id})">×</button>
+        </div>
+      `).join("");
+      const done = tasks.filter(t => t.done).length;
+      const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+      document.getElementById("progressBadge").textContent = pct + "% مكتمل";
+      document.getElementById("doneCount").textContent = done;
+      localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const inp = document.getElementById("taskInput");
+      if (!inp.value.trim()) return;
+      tasks.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+      inp.value = "";
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      points = Math.max(0, points + (t.done ? 10 : -10));
+      updatePointsUI();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      renderTasks();
+    }
+
+    let quizData = JSON.parse(localStorage.getItem(STORAGE_KEYS.quiz) || "null") || [
+      { subject: "GEN 412", q: "في قانون الفائدة المركبة F = P(1+i)^n، ما الشرط الأساسي؟", opts: ["تطابق وحدة i مع n", "ثبات الفائدة بدون أس", "أن تكون المدة بالساعات"], ans: 0 }
+    ];
+    let quizScore = 0;
+
+    function renderQuiz() {
+      document.getElementById("quizContainer").innerHTML = quizData.map((item, qi) => `
+        <div class="card">
+          <div class="card-head"><span class="badge wait">${item.subject}</span></div>
+          <div class="card-title" style="margin:6px 0 10px;">${item.q}</div>
+          ${item.opts.map((opt, oi) => `<button class="quiz-opt" onclick="answerQuiz(${qi},${oi},this)">${opt}</button>`).join("")}
+        </div>
+      `).join("");
+      localStorage.setItem(STORAGE_KEYS.quiz, JSON.stringify(quizData));
+    }
+
+    function answerQuiz(qi, oi, btn) {
+      const parent = btn.parentElement;
+      if (parent.dataset.answered) return;
+      parent.dataset.answered = "1";
+      if (oi === quizData[qi].ans) {
+        btn.classList.add("correct");
+        quizScore += 1; points += 10;
+        document.getElementById("quizScore").textContent = "الدرجة: " + quizScore;
+        updatePointsUI();
+      } else {
+        btn.classList.add("wrong");
+      }
+    }
+
+    function addQuizQuestion() {
+      const subject = document.getElementById("qSubject").value.trim() || "عام";
+      const q = document.getElementById("qText").value.trim();
+      const o0 = document.getElementById("qOpt0").value.trim();
+      const o1 = document.getElementById("qOpt1").value.trim();
+      const o2 = document.getElementById("qOpt2").value.trim();
+      if (!q || !o0 || !o1) return;
+      const opts = [o0, o1, ...(o2 ? [o2] : [])];
+      quizData.push({ subject, q, opts, ans: 0 });
+      ["qText","qOpt0","qOpt1","qOpt2"].forEach(id => document.getElementById(id).value = "");
+      renderQuiz();
+    }
+
+    let notes = JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || "null") || [
+      { id: 1, text: "GEN 412: F = P(1+i)^n — انتبهي لوحدة الزمن.", color: "yellow" }
+    ];
+
+    function renderNotes() {
+      document.getElementById("stickyList").innerHTML = notes.map(n => `
+        <div class="sticky ${n.color === 'lilac' ? 'lilac' : ''}">
+          <button class="sticky-del" onclick="deleteNote(${n.id})">×</button>
+          ${n.text}
+        </div>
+      `).join("");
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notes));
+    }
+
+    function addNote() {
+      const inp = document.getElementById("noteInput");
+      if (!inp.value.trim()) return;
+      notes.unshift({ id: Date.now(), text: inp.value.trim(), color: document.getElementById("noteColor").value });
+      inp.value = "";
+      renderNotes();
+    }
+
+    function deleteNote(id) {
+      notes = notes.filter(n => n.id !== id);
+      renderNotes();
+    }
+
+    function loadAIConfig() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+      document.getElementById("modelSelect").value = localStorage.getItem(STORAGE_KEYS.model) || "gemini-2.5-flash";
+      updateAIStatus();
+    }
+
+    function saveAIConfig() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      localStorage.setItem(STORAGE_KEYS.apiKey, key);
+      localStorage.setItem(STORAGE_KEYS.model, model);
+      updateAIStatus();
+      alert("تم حفظ إعدادات Gemini API محلياً.");
+    }
+
+    function clearAIConfig() {
+      localStorage.removeItem(STORAGE_KEYS.apiKey);
+      document.getElementById("apiKeyInput").value = "";
+      updateAIStatus();
+    }
+
+    function updateAIStatus() {
+      const key = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+      const model = localStorage.getItem(STORAGE_KEYS.model) || "gemini-2.5-flash";
+      document.getElementById("aiStatus").textContent = key
+        ? `حالة الربط: متصل (${model})`
+        : "حالة الربط: غير مربوط (أدخلي مفتاح Gemini API في «السمستر والربط»)";
+    }
+
+    async function sendAIMessage() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById("chatBox");
+      box.innerHTML += `<div class="msg user">${text}</div>`;
+      inp.value = "";
+      box.scrollTop = box.scrollHeight;
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+      const model = localStorage.getItem(STORAGE_KEYS.model) || "gemini-2.5-flash";
+
+      if (!apiKey) {
+        box.innerHTML += `<div class="msg ai">أدخلي مفتاح Gemini API أولاً من تبويب «السمستر والربط» حتى أتمكن من الرد مباشرة.</div>`;
+        box.scrollTop = box.scrollHeight;
+        return;
+      }
+
+      const ctxCode = document.getElementById("aiContextSubject").value;
+      const ctxMode = document.getElementById("aiContextMode").value;
+      const ctxSub = subjects.find(s => s.code === ctxCode);
+
+      let systemPrompt = `أنت مساعد مذاكرة جامعي ضمن تطبيق NAJOVA AI (${semester}). أجب بالعربية بوضوح وإيجاز.`;
+      if (ctxMode === "compact") {
+        if (ctxSub) systemPrompt += `\nالمادة: ${ctxSub.code} - ${ctxSub.name}`;
+        const lecTitles = lectures
+          .filter(l => !ctxCode || l.subject === ctxCode)
+          .slice(0, 5)
+          .map(l => `- ${l.title}`)
+          .join("\n");
+        if (lecTitles) systemPrompt += `\nعناوين المحاضرات:\n${lecTitles}`;
+      }
+
+      const sendBtn = document.getElementById("sendBtn");
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "لم أستلم رداً واضحاً.";
+        box.innerHTML += `<div class="msg ai">${reply}</div>`;
+      } catch (err) {
+        box.innerHTML += `<div class="msg ai">تعذر الاتصال بـ Gemini API: ${err.message}</div>`;
+      } finally {
+        sendBtn.disabled = false;
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function exportData() {
+      const payload = { semester, subjects, lectures, tasks, quizData, notes, points, penaltyCount };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "najova-backup.json";
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const d = JSON.parse(reader.result);
+          if (d.semester) { semester = d.semester; localStorage.setItem(STORAGE_KEYS.semester, semester); }
+          if (Array.isArray(d.subjects)) subjects = d.subjects;
+          if (Array.isArray(d.lectures)) lectures = d.lectures;
+          if (Array.isArray(d.tasks)) tasks = d.tasks;
+          if (Array.isArray(d.quizData)) quizData = d.quizData;
+          if (Array.isArray(d.notes)) notes = d.notes;
+          if (typeof d.points === "number") points = d.points;
+          if (typeof d.penaltyCount === "number") penaltyCount = d.penaltyCount;
+          renderAll();
+          alert("تم استيراد البيانات بنجاح.");
+        } catch {
+          alert("ملف غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetSemesterData() {
+      if (!confirm("تأكيد تفريغ المواد والمحاضرات والامتحانات والمهام لبدء سمستر جديد؟")) return;
+      subjects = []; lectures = []; tasks = []; quizData = []; notes = [];
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSemester();
+      updatePointsUI();
+      renderSubjects();
+      renderLectures();
+      renderTasks();
+      renderQuiz();
+      renderNotes();
+      loadAIConfig();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
